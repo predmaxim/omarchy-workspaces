@@ -8,7 +8,8 @@ Workspaces with app bindings, names and sessions.
 
 Omarchy 4.5 gives every monitor desks 1–10 of its own (a block of ten workspace
 ids per monitor). A desk in a session or a binding ("Firefox on desk 2") is desk 2
-of the focused monitor, as `Super + 2` is: `hypr/init.lua` turns desks into
+of the focused monitor, as `Super + 2` is (the blocks are read from Omarchy's
+`~/.local/state/omarchy/monitors/workspaces`, `monitor-workspaces` before 4.6): `hypr/init.lua` turns desks into
 workspace ids with Omarchy's `o.workspaces.workspace_id`, and re-sends its named
 window rules when the focus moves to another monitor. Collapsing renumbers each
 monitor's own desks. A session switch, a launch or a capture works with the windows
