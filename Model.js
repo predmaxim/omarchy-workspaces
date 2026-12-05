@@ -4,8 +4,9 @@
 
 var PLACES = { single: 1, "left-right": 2, "top-bottom": 2, "main-left": 3, grid: 4, "main-right": 4 }
 var SCHEMES = ["single", "left-right", "top-bottom", "main-left", "grid", "main-right"]
-var CHOICES = { foreignWindow: ["tile", "float", "next"], collapse: ["free", "all", "off"], collapseInSession: ["free", "all", "off"] }
-var DEFAULTS = { foreignWindow: "tile", collapse: "free", collapseInSession: "free", sequentialLaunch: false, schedule: true, hideNoSession: true }
+// language: "auto" follows Omarchy's language (I18n.language).
+var CHOICES = { foreignWindow: ["tile", "float", "next"], collapse: ["free", "all", "off"], collapseInSession: ["free", "all", "off"], language: ["auto", "en", "ru"] }
+var DEFAULTS = { foreignWindow: "tile", collapse: "free", collapseInSession: "free", sequentialLaunch: false, schedule: true, hideNoSession: true, language: "auto" }
 
 // The scratchpad (Hyprland's special:scratchpad, Super+S) is a desk of its own,
 // keyed "scratchpad" in config.json, after desks 1–9.
@@ -462,6 +463,7 @@ function rows(page, c) {
   var out = [{ type: "head" }]
   ;["foreignWindow", "collapse", "collapseInSession"].forEach(function(k) { out.push({ type: "choice", key: k }) })
   ;["sequentialLaunch", "schedule", "hideNoSession"].forEach(function(k) { out.push({ type: "switch", key: k }) })
+  out.push({ type: "select", key: "language" })
   c.singleInstance.forEach(function(r, i) { out.push({ type: "rule", index: i }) })
   out.push({ type: "addRule" })
   return out

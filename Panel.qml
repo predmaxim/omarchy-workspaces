@@ -7,6 +7,7 @@ import qs.Commons
 import qs.Ui
 import "Model.js" as Model
 import "I18n.js" as I18n
+import qs.Commons as Commons
 
 // The «Workspaces» modal (BarWidget.qml holds it; its Panel gives opened/open/close
 // and the IPC `omarchy-shell predmaxim.workspaces-panel toggle`). Pages: main (desks
@@ -23,7 +24,8 @@ Item {
   property var service: null
   property var screen: null
 
-  readonly property var tr: I18n.translator(I18n.textLanguage(Quickshell.env))
+  // The service's language; until it is found — Omarchy's, as for "auto".
+  readonly property var tr: service ? service.tr : I18n.translator(I18n.language("auto", Commons.I18n.language))
   readonly property var cfg: service ? service.cfg : Model.normalize({})
   readonly property bool opened: host ? host.opened : false
   readonly property color fg: Color.popups.text
@@ -68,12 +70,14 @@ Item {
   readonly property var choiceLabels: ({ tile: tr("Stays"), float: tr("Floating"), next: tr("Next desk"),
                                          free: tr("Only free"), all: tr("All"), off: tr("Don't collapse"),
                                          number: tr("Number"), dynamic: tr("By window"), static: tr("Custom"),
-                                         focus: tr("Focus"), ask: tr("Ask"), replace: tr("Replace") })
+                                         focus: tr("Focus"), ask: tr("Ask"), replace: tr("Replace"),
+                                         // Language names stay in their own language.
+                                         auto: tr("Auto"), en: "English", ru: "Русский" })
   readonly property var rowLabels: ({ places: tr("Apps by place"), days: tr("Days"), from: tr("From"), to: tr("To"), name: tr("Name"), scheme: tr("Scheme"),
                                       addRule: tr("One app window"), foreignWindow: tr("Foreign window on a laid-out desk"),
                                       collapse: tr("Collapsing without a session"), collapseInSession: tr("Collapsing in a session"),
                                       sequentialLaunch: tr("Launch one by one"), schedule_: tr("Scheduled session at login"),
-                                      hideNoSession: tr("Hide the name without a session") })
+                                      hideNoSession: tr("Hide the name without a session"), language: tr("Language") })
   readonly property var schemeNames: ({ single: tr("One window"), "left-right": tr("Left and right"), "top-bottom": tr("Top and bottom"),
                                         "main-left": tr("Main on the left"), grid: tr("Grid"), "main-right": tr("Main on the right") })
   readonly property var days: [tr("Mon"), tr("Tue"), tr("Wed"), tr("Thu"), tr("Fri"), tr("Sat"), tr("Sun")]
@@ -352,7 +356,7 @@ Item {
     if (r.type === "days") root.dayCursor = Math.max(0, Math.min(6, root.dayCursor + dx))
     else if (r.type === "name") root.setNameMode(Model.step(Model.NAME_MODES, d ? d.name.mode || "number" : "number", dx))
     else if (r.type === "scheme") root.setScheme(Model.step(Model.SCHEMES, d ? d.scheme : "single", dx))
-    else if (r.type === "choice") root.setOption(r.key, Model.step(Model.CHOICES[r.key], root.cfg[r.key], dx))
+    else if (r.type === "choice" || r.type === "select") root.setOption(r.key, Model.step(Model.CHOICES[r.key], root.cfg[r.key], dx))
     else if (r.type === "switch") root.setOption(r.key, !root.cfg[r.key])
     else if (r.type === "rule") root.setRule(r.index, Model.step(Model.ACTIONS, root.cfg.singleInstance[r.index].action, dx))
   }
@@ -376,7 +380,7 @@ Item {
     if (!r) return
     if (r.type === "head") root.back()
     else if (r.type === "days") root.toggleDay(root.dayCursor + 1)
-    else if (["from", "to", "places", "addRule"].indexOf(r.type) >= 0) root.pressRow(i)
+    else if (["from", "to", "places", "addRule", "select"].indexOf(r.type) >= 0) root.pressRow(i)
     else if (r.type === "name" && root.desk && root.desk.name.mode === "static") root.pressRow(i)
     else root.change(i, 1)
   }

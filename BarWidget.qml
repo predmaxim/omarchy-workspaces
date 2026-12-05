@@ -7,6 +7,7 @@ import qs.Commons
 import qs.Ui
 import "Model.js" as Model
 import "I18n.js" as I18n
+import qs.Commons as Commons
 import "." as Local
 
 // predmaxim.workspaces on the bar: [session ▾] then Omarchy's own desk row (Desks.qml:
@@ -18,7 +19,8 @@ Panel {
   moduleName: "predmaxim.workspaces"
   ipcTarget: "predmaxim.workspaces-panel"
 
-  readonly property var tr: I18n.translator(I18n.textLanguage(Quickshell.env))
+  // The service's language; until it is found — Omarchy's, as for "auto".
+  readonly property var tr: service ? service.tr : I18n.translator(I18n.language("auto", Commons.I18n.language))
   readonly property bool vertical: bar ? bar.vertical : false
   readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
   readonly property color fg: root.bar ? root.bar.foreground : Color.foreground

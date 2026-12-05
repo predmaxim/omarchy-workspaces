@@ -89,7 +89,7 @@ CursorSurface {
     anchors.left: row.wide ? parent.left : undefined
     anchors.leftMargin: Style.spacing.rowPaddingX
     sourceComponent: ({ days: daysControl, from: timeControl, to: timeControl, name: nameControl, scheme: schemeControl,
-                        places: placesControl, choice: choiceControl, switch: switchControl,
+                        places: placesControl, choice: choiceControl, select: selectControl, switch: switchControl,
                         rule: ruleControl, addRule: addRuleControl })[row.modelData.type] || null
 
     Component {
@@ -232,6 +232,25 @@ CursorSurface {
         foreground: row.panel.fg
         fontFamily: row.panel.font
         onChanged: function(v) { row.panel.setOption(row.modelData.key, v) }
+      }
+    }
+    Component {
+      id: selectControl
+      // ←/→ step the value (Panel.change); Enter or a click opens the list, which
+      // has the keys until it closes.
+      Dropdown {
+        function press() { open() }
+        width: Style.space(150)
+        showLabel: false
+        options: row.panel.options(Model.CHOICES[row.modelData.key])
+        value: row.panel.cfg[row.modelData.key]
+        foreground: row.panel.fg
+        fontFamily: row.panel.font
+        onChanged: function(v) {
+          row.panel.setOption(row.modelData.key, v)
+          value = Qt.binding(function() { return row.panel.cfg[row.modelData.key] })
+        }
+        onPopupOpenChanged: if (!popupOpen) Qt.callLater(function() { row.panel.focusKeys() })
       }
     }
     Component {

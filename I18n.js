@@ -31,6 +31,7 @@ var TABLES = {
     "Schedule": "Расписание",
     "Schedule: %1": "Расписание: %1",
     "Ask": "Спросить",
+    "Auto": "Авто",
     "Back": "Назад",
     "By window": "По окну",
     "Cancel": "Отмена",
@@ -61,6 +62,7 @@ var TABLES = {
     "Fri": "Пт",
     "Grid": "Сетка",
     "Launch one by one": "Запускать по очереди", "Hide the name without a session": "Скрывать название без сессии",
+    "Language": "Язык",
     "Launching…": "Запускаем…",
     "Left and right": "Слева и справа",
     "Main on the left": "Главное слева",
@@ -104,18 +106,13 @@ var TABLES = {
   }
 }
 
-// Text follows LC_MESSAGES, overridden by LC_ALL and defaulting to LANG, as
-// the system splits it. env is name -> value (Quickshell.env in QML).
-function textLanguage(env) {
-  var names = ["LC_ALL", "LC_MESSAGES", "LANG"]
-  for (var i = 0; i < names.length; i++) {
-    var v = String(env(names[i]) || "").split(".")[0].split("@")[0]
-    if (v && v !== "C" && v !== "POSIX") {
-      var l = v.slice(0, 2).toLowerCase()
-      return TABLES[l] ? l : "en"
-    }
-  }
-  return "en"
+// The language setting (config.json `language`, Model.CHOICES): an explicit
+// "en" or a table's name wins; anything else ("auto") follows the system's
+// language, Omarchy's own (Commons.I18n.language, set by omarchy-language),
+// English without a table.
+function language(choice, system) {
+  if (choice === "en" || TABLES[choice]) return choice
+  return TABLES[system] ? system : "en"
 }
 
 function translator(lang) {

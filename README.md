@@ -32,3 +32,10 @@ Status colours (red, orange) are fixed rather than the theme's, whose red or
 yellow can be any colour: `FixedColors.qml` reads them from
 `~/.config/omarchy/predmaxim/palette.json` (`{"red": "#e5534b", ...}`) and
 falls back to the theme's alert colour without that file.
+
+## Language
+
+Settings (the gear) → Language: Auto, English or Русский (`language` in
+`~/.config/predmaxim.workspaces/config.json`: `auto`, `en`, `ru`). Auto follows
+Omarchy's language (`omarchy-language`), English when there is no table for it.
+The service resolves the choice; the bar widget and the modal follow it.

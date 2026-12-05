@@ -94,7 +94,11 @@ const plan2 = M.sessionPlan(strangerPast, "", "A", [
 assert.deepStrictEqual(plan2.move, [{ addr: "x", ws: 4 }], "stranger skips occupied desk 3")
 
 // translations: every tr("...") in QML and Model.js has a Russian line, no unused ones
-const I = new Function(fs.readFileSync(__dirname + "/I18n.js", "utf8").replace(".pragma library", "") + "; return { TABLES }")()
+const I = new Function(fs.readFileSync(__dirname + "/I18n.js", "utf8").replace(".pragma library", "") + "; return { TABLES, language }")()
+// language: an explicit choice beats the system; auto follows Omarchy's (Commons.I18n.language)
+assert.strictEqual(I.language("ru", "en"), "ru"); assert.strictEqual(I.language("en", "ru"), "en")
+assert.strictEqual(I.language("auto", "ru"), "ru"); assert.strictEqual(I.language("auto", "de"), "en")   // no table: English
+assert.strictEqual(I.language("auto", undefined), "en"); assert.strictEqual(I.language("xx", "ru"), "ru")   // junk is auto
 const used = new Set()
 for (const f of ["Model.js", "Service.qml", "BarWidget.qml", "Panel.qml", "PanelRow.qml", "Tiles.qml", "Scheme.qml", "ConfirmPage.qml"]) {
   if (!fs.existsSync(__dirname + "/" + f)) continue
@@ -143,7 +147,9 @@ assert.strictEqual(M.renameSession(rr, "A", "Empty session", "").error, "regular
 assert.strictEqual(M.renameSession(rr, "A", "C", "Обычные").error, "exists"); assert.strictEqual(M.renameSession(rr, "X", "Y", "").error, "missing")
 // modal pages
 const rc = M.normalize({ singleInstance: [{ class: "a" }] })
-assert.deepStrictEqual(M.rows("settings", rc).map(x => x.type), ["head", "choice", "choice", "choice", "switch", "switch", "switch", "rule", "addRule"])
+assert.deepStrictEqual(M.rows("settings", rc).map(x => x.type), ["head", "choice", "choice", "choice", "switch", "switch", "switch", "select", "rule", "addRule"])
+assert.strictEqual(M.normalize({}).language, "auto"); assert.strictEqual(M.normalize({ language: "de" }).language, "auto")
+assert.strictEqual(M.normalize({ language: "ru" }).language, "ru")
 assert.deepStrictEqual(M.rows("desk", rc).map(x => x.type), ["head", "name", "scheme", "places"])
 assert.deepStrictEqual(M.rows("schedule", rc).map(x => x.type), ["head", "days", "from", "to"])
 // main page cursor

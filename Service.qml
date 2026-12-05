@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import "Model.js" as Model
 import "I18n.js" as I18n
+import qs.Commons as Commons
 
 // predmaxim.workspaces: sessions — switching (polite close of the previous session's
 // windows, waiting for udisks), launching, the login schedule; config.json for the
@@ -12,11 +13,13 @@ Item {
   id: root
   property var shell: null
   property var manifest: null
-  readonly property var tr: I18n.translator(I18n.textLanguage(Quickshell.env))
   readonly property string path: Quickshell.env("HOME") + "/.config/predmaxim.workspaces/config.json"
 
   property var raw: ({})
   readonly property var cfg: Model.normalize(raw)
+  // The language setting, resolved; the bar widget and the modal follow this one.
+  readonly property string language: I18n.language(cfg.language, Commons.I18n.language)
+  readonly property var tr: I18n.translator(language)
   property string loadError: ""
   property bool scheduleChecked: false
 
