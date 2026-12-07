@@ -31,7 +31,7 @@ end
 local function key_of(ws)
   if ws.name == bind.hypr_ws(bind.SCRATCH) then return bind.SCRATCH end
   local monitor = hl.get_active_monitor()
-  if ws.id < 1 or not monitor or (ws.id - 1) // SLOTS ~= block_of(monitor) then return nil end
+  if not ws.id or ws.id < 1 or not monitor or (ws.id - 1) // SLOTS ~= block_of(monitor) then return nil end
   return tostring((ws.id - 1) % SLOTS + 1)
 end
 

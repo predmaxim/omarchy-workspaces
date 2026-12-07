@@ -55,6 +55,22 @@ eq(collapse.plan(ws({ { 1, 1 }, { 4, 1 }, { 7, 0 } }), "all", {}), { { 4, 2 } },
 eq(collapse.plan(ws({ { -98, 1 }, { 3, 1 }, { -1337, 1 } }), "all", {}), { { 3, 1 } }, "special and named workspaces are ignored")
 eq(collapse.plan(ws({ { 5, 1 }, { 2, 1 } }), "all", {}), { { 2, 1 }, { 5, 2 } }, "input order doesn't matter")
 
+-- collapse.run against a fake hl: since Hyprland 0.57 a special workspace (the scratchpad)
+-- has id = nil, not a negative id.
+local moves = {}
+hl = {
+  get_monitors = function() return { { is_mirror = false } } end,
+  get_workspaces = function()
+    return { { id = 11, windows = 1 }, { id = 13, windows = 1 }, { name = "special:scratchpad", windows = 1 } }
+  end,
+  dispatch = function(d) moves[#moves + 1] = d end,
+  dsp = { workspace = { change_id = function(a) return a.workspace .. ">" .. a.id end } },
+}
+o = { workspaces = { workspace_id = function(_, slot) return 10 + slot end } }
+local ok, err = pcall(collapse.run, function() return { collapse = "all" } end, function() return {} end, 10)
+eq(ok and table.concat(moves, ",") or err, "13>12", "run: special workspace without an id is skipped")
+hl, o = nil, nil
+
 print("collapse ok")
 
 if failed > 0 then

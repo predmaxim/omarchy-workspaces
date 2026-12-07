@@ -40,7 +40,7 @@ function M.run(get_cfg, fixed_of, slots)
   for block in pairs(blocks) do
     local base, list = block * slots, {}
     for _, w in ipairs(hl.get_workspaces()) do
-      if w.id > 0 and (w.id - 1) // slots == block then list[#list + 1] = { id = w.id - base, windows = w.windows } end
+      if w.id and w.id > 0 and (w.id - 1) // slots == block then list[#list + 1] = { id = w.id - base, windows = w.windows } end
     end
     for _, m in ipairs(M.plan(list, mode, fixed_of(cfg))) do
       hl.dispatch(hl.dsp.workspace.change_id({ workspace = tostring(base + m[1]), id = base + m[2] }))
