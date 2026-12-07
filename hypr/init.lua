@@ -105,8 +105,8 @@ on("window.open", function(w)
   -- An app on several desks: the rule put it on its first one; go where a place is free.
   local counts = {}
   for _, ws in ipairs(hl.get_workspaces()) do
-    for _, o in ipairs(hl.get_workspace_windows(ws.id)) do
-      if o.address ~= w.address and o.class == w.class and o.workspace and o.workspace.id == ws.id then
+    for _, o in ipairs(hl.get_workspace_windows(ws)) do
+      if o.address ~= w.address and o.class == w.class and o.workspace and o.workspace == ws then
         local k = key_of(ws)
         if k then counts[k] = (counts[k] or 0) + 1 end
       end

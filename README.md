@@ -12,8 +12,8 @@ of the focused monitor, as `Super + 2` is (the blocks are read from Omarchy's
 `~/.local/state/omarchy/monitors/workspaces`, `monitor-workspaces` before 4.6): `hypr/init.lua` turns desks into
 workspace ids with Omarchy's `o.workspaces.workspace_id`, and re-sends its named
 window rules when the focus moves to another monitor. Collapsing renumbers each
-monitor's own desks; special workspaces (the scratchpad) are left alone,
-their `id` in Hyprland 0.57's Lua is nil. A session switch, a launch or a capture works with the windows
+monitor's own desks; special workspaces (the scratchpad) are left alone:
+their `id` in Hyprland 0.57's Lua is nil, so the code passes workspace objects, not ids, to `hl` (the scratchpad's windows are counted too). A session switch, a launch or a capture works with the windows
 on the focused monitor's desks; windows on another monitor stay where they are.
 
 ## Desks on the bar
